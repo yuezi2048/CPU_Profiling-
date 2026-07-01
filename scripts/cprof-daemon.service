@@ -1,0 +1,27 @@
+[Unit]
+Description=cprof - Linux 持续 CPU Profiling 黑匣子
+Documentation=https://github.com/brendangregg/FlameGraph
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/cprof start --freq 99
+ExecStop=/usr/local/bin/cprof stop
+Restart=on-failure
+RestartSec=5
+# 需要 perf_event_open 权限
+AmbientCapabilities=CAP_PERFMON
+# 生产环境建议使用非 root 用户
+# User=cprof
+# Group=cprof
+
+# 信号处理
+KillSignal=SIGTERM
+TimeoutStopSec=10
+
+# 日志
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

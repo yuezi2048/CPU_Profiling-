@@ -1,0 +1,29 @@
+{
+  "name": "cpu-profile",
+  "description": "Linux CPU Profiling 黑匣子 — 启动/停止/查询持续 CPU 采样和火焰图",
+  "scopes": ["linux", "bash"],
+  "commands": [
+    "cprof start --pid <PID> [--freq 99]",
+    "cprof stop",
+    "cprof status",
+    "cprof query --from <time> --to <time>",
+    "cprof flamegraph --from <time> --to <time> -o output.svg",
+    "cprof ui"
+  ],
+  "examples": [
+    "# 启动对 PID 1234 的持续采样 (99 Hz)",
+    "cprof start --pid 1234",
+    "",
+    "# 查看状态",
+    "cprof status",
+    "",
+    "# 查询 03:00 ~ 03:05 的采样数据",
+    "cprof query --from 03:00:00 --to 03:05:00",
+    "",
+    "# 生成该时间段的火焰图",
+    "cprof flamegraph --from 03:00:00 --to 03:05:00 -o /tmp/cpu_0305.svg",
+    "",
+    "# 启动可视化 UI",
+    "cprof ui"
+  ]
+}
