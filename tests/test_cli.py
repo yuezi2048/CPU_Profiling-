@@ -118,11 +118,11 @@ class TestCLIMainEntry:
 class TestCLIQueryIntegration:
     """CLI 查询与 UDS server 的集成"""
 
-    @patch("cprof.cli.uds_client")
+    @patch("cprof.server.uds_client")
     def test_handle_query_sends_uds_request(self, mock_uds):
         """handle_query 应通过 UDS 发送 QUERY 请求"""
         from cprof.cli import handle_query
-        mock_uds.send.return_value = "main;func_a 42\n"
+        mock_uds.return_value = "main;func_a 42\n"
 
         handle_query(
             from_time="03:00:00",
@@ -130,19 +130,19 @@ class TestCLIQueryIntegration:
             socket="/tmp/cprof.sock",
         )
 
-        mock_uds.send.assert_called_once()
+        mock_uds.assert_called_once()
         # 验证请求包含时间范围
-        call_arg = mock_uds.send.call_args[0][0]
+        call_arg = mock_uds.call_args[0][1]
         assert "QUERY" in call_arg
 
-    @patch("cprof.cli.uds_client")
+    @patch("cprof.server.uds_client")
     def test_handle_status_sends_uds_request(self, mock_uds):
         """handle_status 应通过 UDS 发送 STATUS 请求"""
         from cprof.cli import handle_status
-        mock_uds.send.return_value = '{"state": "running", "uptime": 300}'
+        mock_uds.return_value = '{"state": "running", "uptime": 300}'
 
         handle_status(socket="/tmp/cprof.sock")
 
-        mock_uds.send.assert_called_once()
-        call_arg = mock_uds.send.call_args[0][0]
+        mock_uds.assert_called_once()
+        call_arg = mock_uds.call_args[0][1]
         assert "STATUS" in call_arg
