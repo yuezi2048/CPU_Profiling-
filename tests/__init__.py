@@ -1,0 +1,1 @@
+"""cprof tests package"""

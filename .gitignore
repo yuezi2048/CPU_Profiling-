@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+dist/
+build/
+*.egg
+.pytest_cache/
+*.so
+
+# Logs
+*.log
+*.log.*
+
+# FlameGraph output
+*.svg
+*.collapsed
+
+# Ring buffer files
+*.ring
+*.ring.*
+
+# Snapshot / dump
+/tmp/cprof-snap/
+snapshots/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Project specific
+flamegraph/FlameGraph/
