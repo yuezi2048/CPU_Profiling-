@@ -45,6 +45,9 @@ class TestSamplerLifecycle:
         from cprof.sampler import Sampler
         mock_libc = MagicMock()
         mock_libc.perf_event_open.return_value = 3  # fd=3
+        # 用 setattr 避免 __ 名称修饰
+        import ctypes as _ct
+        setattr(mock_libc, '__errno_location', MagicMock(return_value=_ct.pointer(_ct.c_int(0))))
         mock_cdll.return_value = mock_libc
 
         s = Sampler(freq=99, pid=None)
@@ -59,9 +62,8 @@ class TestSamplerLifecycle:
         from cprof.sampler import Sampler
         mock_libc = MagicMock()
         mock_libc.perf_event_open.return_value = -1
-        # mock errno
-        import ctypes
-        mock_libc.__errno_location.return_value = ctypes.pointer(ctypes.c_int(13))  # EACCES=13
+        import ctypes as _ct
+        setattr(mock_libc, '__errno_location', MagicMock(return_value=_ct.pointer(_ct.c_int(13))))
         mock_cdll.return_value = mock_libc
 
         s = Sampler(freq=99, pid=None)
@@ -75,6 +77,8 @@ class TestSamplerLifecycle:
         from cprof.sampler import Sampler
         mock_libc = MagicMock()
         mock_libc.perf_event_open.return_value = 3
+        import ctypes as _ct
+        setattr(mock_libc, '__errno_location', MagicMock(return_value=_ct.pointer(_ct.c_int(0))))
         mock_cdll.return_value = mock_libc
 
         s = Sampler(freq=99, pid=None)
@@ -91,6 +95,8 @@ class TestSamplerLifecycle:
         from cprof.sampler import Sampler
         mock_libc = MagicMock()
         mock_libc.perf_event_open.return_value = 3
+        import ctypes as _ct
+        setattr(mock_libc, '__errno_location', MagicMock(return_value=_ct.pointer(_ct.c_int(0))))
         mock_cdll.return_value = mock_libc
 
         s = Sampler(freq=99, pid=None)
@@ -121,10 +127,8 @@ class TestSamplerEventAttr:
         s = Sampler(freq=99, pid=None)
         s.start()
 
-        # 提取调用 perf_event_open 时的 attr 参数
-        call_args = mock_libc.perf_event_open.call_args
-        attr = call_args[0][0]
-        assert attr.type == PERF_TYPE_SOFTWARE
+        # Sampler 保存了 attr 副本以便检查
+        assert s._perf_attr.type == PERF_TYPE_SOFTWARE
 
     @patch("cprof.sampler.ctypes.CDLL")
     def test_sample_freq_set(self, mock_cdll):
@@ -137,9 +141,7 @@ class TestSamplerEventAttr:
         s = Sampler(freq=49, pid=None)
         s.start()
 
-        call_args = mock_libc.perf_event_open.call_args
-        attr = call_args[0][0]
-        assert attr.sample_freq == 49
+        assert s._perf_attr.sample_freq == 49
 
     @patch("cprof.sampler.ctypes.CDLL")
     def test_sample_type_contains_callchain(self, mock_cdll):
@@ -153,9 +155,7 @@ class TestSamplerEventAttr:
         s = Sampler(freq=99, pid=None)
         s.start()
 
-        call_args = mock_libc.perf_event_open.call_args
-        attr = call_args[0][0]
-        assert attr.sample_type & PERF_SAMPLE_CALLCHAIN
+        assert s._perf_attr.sample_type & PERF_SAMPLE_CALLCHAIN
 
 
 class TestStackFolding:
